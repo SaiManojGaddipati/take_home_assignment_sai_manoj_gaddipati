@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: fct_medspa_performance
+    description: >
+      Wide performance fact — one row per medspa. Carries the raw trailing
+      3 / 6 / 12-month snapshot measures (semi-additive — overlapping windows,
+      do not sum across periods) alongside derived KPIs for acquisition
+      efficiency, retention / loyalty, and profitability. Powers BI and feeds
+      metric_medspa_benchmark. Derived KPIs may be null for medspas with no
+      qualifying activity.
+    columns:
+      - name: medspa_id
+        description: "FK -> dim_medspas. One row per medspa."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_medspas')
+                field: medspa_id
+      - name: medspa_tier
+        description: "Medspa tier."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: us_state_code
+        description: "US state the medspa operates in (two-letter code)."
+      - name: months_since_launch
+        description: "Months elapsed since the medspa launched."
+      - name: number_providers
+        description: "Number of practitioners at the medspa."
+
+      # raw trailing snapshot (semi-additive; overlapping windows)
+      - name: net_revenue_p3m
+        description: "Net revenue, trailing 3 months."
+      - name: net_revenue_p6m
+        description: "Net revenue, trailing 6 months."
+      - name: net_revenue_p12m
+        description: "Net revenue, trailing 12 months."
+      - name: marketing_spend_p3m
+        description: "Marketing spend, trailing 3 months."
+      - name: marketing_spend_p6m
+        description: "Marketing spend, trailing 6 months."
+      - name: marketing_spend_p12m
+        description: "Marketing spend, trailing 12 months."
+      - name: leads_p3m
+        description: "Leads, trailing 3 months."
+      - name: leads_p6m
+        description: "Leads, trailing 6 months."
+      - name: leads_p12m
+        description: "Leads, trailing 12 months."
+      - name: new_customers_p3m
+        description: "New customers, trailing 3 months."
+      - name: new_customers_p6m
+        description: "New customers, trailing 6 months."
+      - name: new_customers_p12m
+        description: "New customers, trailing 12 months."
+
+      # acquisition efficiency (from the medspa table)
+      - name: cac
+        description: "Blended customer acquisition cost = marketing_spend_p12m / new_customers_p12m. Lower is better."
+      - name: cpl
+        description: "Cost per lead = marketing_spend_p12m / leads_p12m. Lower is better."
+      - name: marketing_spend_pct_revenue
+        description: "Marketing spend as a share of trailing-12m net revenue."
+      - name: lead_to_customer_conversion
+        description: "New customers / leads (trailing 12m)."
+
+      # retention / loyalty (from appointment behavior)
+      - name: rebook_at_checkout_rate
+        description: "Share of completed appointments rebooked at checkout."
+      - name: return_rate_12m
+        description: "Share of mature (365d) acquisition cohorts that returned within 365 days."
+      - name: avg_visits_per_year
+        description: "Average completed visits per client per observation year."
+      - name: retention_rate_180d
+        description: "Share of mature (180d) acquisition cohorts that returned within 180 days."
+
+      # profitability (completed appointments only)
+      - name: aov
+        description: "Average order value — gross revenue per completed appointment (benchmarked)."
+      - name: net_rev_per_appointment
+        description: "Net revenue per completed appointment (margin signal, unbenchmarked)."

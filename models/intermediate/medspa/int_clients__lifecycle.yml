@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: int_clients__lifecycle
+    description: >
+      Cohort engine — one row per client. Anchors each client to their first
+      appointment (client_appointment_number = 1) and flags whether they
+      returned (a later completed appointment) within the 180- and 365-day
+      windows, plus whether the cohort is mature enough to have had a full
+      window before the snapshot horizon. Ephemeral.
+    columns:
+      - name: client_id
+        description: "Primary key — one row per client."
+        data_tests:
+          - unique
+          - not_null
+      - name: medspa_id
+        description: "Medspa that acquired the client (FK -> stg_medspa__medspas)."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: acquisition_channel
+        description: "Marketing channel of the client's acquisition appointment."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Meta', 'Google', 'SEO', 'email', 'event', 'partnership']
+      - name: first_appointment_at
+        description: "Date of the client's acquisition (first) appointment."
+        data_tests:
+          - not_null
+      - name: first_return_completed_at
+        description: "Date of the client's first completed return visit, if any (null = never returned)."
+      - name: completed_visits
+        description: "Count of the client's completed appointments (0 if none)."
+        data_tests:
+          - not_null
+      - name: is_mature_180
+        description: "True when the cohort had a full 180-day window before the snapshot horizon."
+        data_tests:
+          - not_null
+      - name: is_mature_365
+        description: "True when the cohort had a full 365-day window before the snapshot horizon."
+        data_tests:
+          - not_null
+      - name: returned_180
+        description: "True when the client returned (completed) within 180 days of acquisition."
+        data_tests:
+          - not_null
+      - name: returned_365
+        description: "True when the client returned (completed) within 365 days of acquisition."
+        data_tests:
+          - not_null

@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: metric_medspa_benchmark
+    description: >
+      Canonical long table — one row per medspa per benchmarked metric, with
+      value, tier thresholds, and a direction-aware performance band. The
+      AI-queryable single source of truth.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - medspa_id
+              - metric_name
+    columns:
+      - name: medspa_metric_id
+        description: "Surrogate key over (medspa_id, metric_name)."
+        data_tests:
+          - unique
+          - not_null
+      - name: medspa_id
+        description: "FK -> dim_medspas."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_medspas')
+                field: medspa_id
+      - name: medspa_tier
+        description: "Medspa tier (drives the benchmark join)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: metric_category
+        description: "Benchmark category, pulled from dim_medspa_benchmarks."
+      - name: metric_name
+        description: "Name of the benchmarked metric."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'CAC'
+                  - 'CPL'
+                  - 'Marketing Spend (% of Revenue)'
+                  - 'Rebook at Checkout Rate'
+                  - '12-Month Patient Return Rate'
+                  - 'Average Visits per Year'
+                  - '180-Day Retention Rate'
+                  - 'AOV'
+      - name: metric_value
+        description: "The medspa's value for this metric."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn   # null flags a medspa with no completed activity / no mature cohort
+      - name: high_threshold
+        description: "High-performance threshold for the metric / tier."
+      - name: avg_threshold
+        description: "Average-performance threshold."
+      - name: low_threshold
+        description: "Low-performance threshold."
+      - name: is_percent
+        description: "True when the thresholds are expressed as percentages."
+      - name: higher_is_better
+        description: "Direction flag for the metric (FALSE for CAC / CPL)."
+      - name: performance_band
+        description: "High / Average / Low / Below vs the tier benchmark (null when value or threshold is missing)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['High', 'Average', 'Low', 'Below']

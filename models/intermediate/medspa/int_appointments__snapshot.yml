@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: int_appointments__snapshot
+    description: >
+      Global as-of reference — exactly one row. Ephemeral. asof_date is the
+      snapshot horizon (max appointment date), used for cohort maturity;
+      observation_years is the span of completed-appointment activity in years,
+      used for visits-per-year (a trailing window is intentionally not used).
+    columns:
+      - name: asof_date
+        description: "Snapshot horizon = max(appointment_at). Used for cohort maturity."
+        data_tests:
+          - not_null
+          - unique   # single-row model — documents/enforces the one-row grain
+      - name: observation_years
+        description: "Years spanned by completed-appointment activity. Used for visits-per-year."
+        data_tests:
+          - not_null

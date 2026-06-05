@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_medspas
+    description: >
+      Medspa dimension — one row per medspa, descriptive / slowly-changing
+      attributes only. Trailing performance measures live in
+      fct_medspa_performance.
+    columns:
+      - name: medspa_id
+        description: "Natural key — unique per medspa."
+        data_tests:
+          - unique
+          - not_null
+      - name: us_state_code
+        description: "US state the medspa operates in (two-letter code)."
+      - name: medspa_tier
+        description: "Revenue / maturity tier classification of the medspa."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: months_since_launch
+        description: "Months elapsed since the medspa launched."
+      - name: number_providers
+        description: "Number of practitioners working at the medspa."

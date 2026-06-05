@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: int_medspas__profitability
+    description: >
+      Profitability per medspa, computed on completed appointments only — one
+      row per medspa with at least one completed appointment. Ephemeral.
+    columns:
+      - name: medspa_id
+        description: "Primary key (FK -> stg_medspa__medspas)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: aov
+        description: "Average order value — gross revenue per completed appointment (benchmarked)."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: net_rev_per_appointment
+        description: "Net revenue per completed appointment (margin signal, unbenchmarked)."

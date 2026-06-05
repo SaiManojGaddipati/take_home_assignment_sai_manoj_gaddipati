@@ -1,0 +1,39 @@
+version: 2
+
+# Source system: medspa (raw tables provided for the analytics-engineer case).
+# Physical location: EXERCISE_DATA.ANALYTICS_ENGINEER_CASE
+sources:
+  - name: medspa
+    database: EXERCISE_DATA
+    schema: ANALYTICS_ENGINEER_CASE
+    description: "Source medspa data provided for the case study."
+    tables:
+      - name: appointments
+        description: "One row per appointment, with revenue and client context."
+        columns:
+          - name: appointment_id
+            description: "Primary key — unique per appointment."
+            data_tests:
+              - unique
+              - not_null
+          - name: medspa_id
+            description: "FK to medspas.medspa_id."
+            data_tests:
+              - not_null
+
+      - name: medspas
+        description: "One row per medspa, with trailing revenue / marketing / lead metrics."
+        columns:
+          - name: medspa_id
+            description: "Primary key — unique per medspa."
+            data_tests:
+              - unique
+              - not_null
+
+      - name: medspa_benchmarks
+        description: "Performance thresholds by metric and medspa tier."
+        columns:
+          - name: metric_name
+            description: "Name of the benchmarked metric."
+            data_tests:
+              - not_null

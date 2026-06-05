@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: int_appointments__completed
+    description: >
+      Completed appointments only (is_completed = true). Revenue and AOV are
+      computed from this model because cancelled / no-show / scheduled rows
+      still carry full revenue in the source, which is not real revenue.
+      Ephemeral. One row per completed appointment.
+    columns:
+      - name: appointment_id
+        description: "Primary key — unique per completed appointment."
+        data_tests:
+          - unique
+          - not_null
+      - name: medspa_id
+        description: "FK -> stg_medspa__medspas.medspa_id."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: client_id
+        description: "Client identifier."
+        data_tests:
+          - not_null
+      - name: is_completed
+        description: "Always true in this model (the completed filter)."
+        data_tests:
+          - not_null
+      - name: appointment_at
+        description: "Date the completed appointment took place."
+        data_tests:
+          - not_null
+      - name: gross_revenue
+        description: "Gross revenue for the completed appointment. Additive."
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: "Net revenue for the completed appointment. Additive."
+        data_tests:
+          - not_null
+      - name: is_rebooked_at_checkout
+        description: "True when the client rebooked at checkout."
+        data_tests:
+          - not_null

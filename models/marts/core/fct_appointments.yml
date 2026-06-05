@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: fct_appointments
+    description: >
+      Transaction fact — one row per appointment. medspa_id is the FK to
+      dim_medspas; client_id is a degenerate key (no client dimension is
+      available). medspa_tier is denormalized for slicing and is_completed is
+      carried so the semantic layer can slice. gross_revenue and net_revenue
+      are fully additive.
+    columns:
+      - name: appointment_id
+        description: "Primary key / degenerate dimension."
+        data_tests:
+          - unique
+          - not_null
+      - name: medspa_id
+        description: "FK -> dim_medspas."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_medspas')
+                field: medspa_id
+      - name: medspa_tier
+        description: "Denormalized medspa tier (for slicing)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: client_id
+        description: "Degenerate client key (no client dimension provided)."
+        data_tests:
+          - not_null
+      - name: booking_flow
+        description: "Channel / flow through which the appointment was booked."
+      - name: appointment_status
+        description: "Lifecycle status of the appointment."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Scheduled', 'Confirmed', 'Completed', 'Cancelled', 'No Show']
+      - name: is_completed
+        description: "True when the appointment is Completed."
+        data_tests:
+          - not_null
+      - name: service_type
+        description: "Service category / categories (may be comma-separated)."
+      - name: service_name
+        description: "Specific service(s) delivered (may be comma-separated)."
+      - name: appointment_booked_at
+        description: "Date the appointment was booked."
+      - name: appointment_at
+        description: "Date the appointment took place / is scheduled."
+      - name: next_appointment_at
+        description: "Date of the client's next scheduled appointment, if any."
+      - name: is_rebooked_at_checkout
+        description: "True when the client rebooked at checkout."
+      - name: client_status
+        description: "'new' on the acquisition appointment; blank afterward."
+      - name: client_appointment_number
+        description: "Sequence number within the client's history (1 = acquisition)."
+      - name: client_marketing_channel
+        description: "Acquisition channel — populated only on the acquisition appointment."
+      - name: gross_revenue
+        description: "Gross revenue for the appointment. Additive."
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: "Net revenue for the appointment. Additive."
+        data_tests:
+          - not_null

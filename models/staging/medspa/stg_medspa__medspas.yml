@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: stg_medspa__medspas
+    description: >
+      Prepared medspas — one row per medspa with descriptive attributes plus
+      trailing 3 / 6 / 12-month net-revenue, marketing-spend, lead, and
+      new-customer measures. The trailing windows overlap (semi-additive — do
+      not sum across periods).
+    columns:
+      - name: medspa_id
+        description: "Primary key — unique per medspa."
+        data_tests:
+          - unique
+          - not_null
+      - name: us_state_code
+        description: "US state the medspa operates in (two-letter code)."
+      - name: medspa_tier
+        description: "Revenue / maturity tier classification of the medspa."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: months_since_launch
+        description: "Months elapsed since the medspa launched."
+      - name: number_providers
+        description: "Number of practitioners working at the medspa."
+      - name: net_revenue_p3m
+        description: "Net revenue, trailing 3 months."
+      - name: net_revenue_p6m
+        description: "Net revenue, trailing 6 months."
+      - name: net_revenue_p12m
+        description: "Net revenue, trailing 12 months."
+      - name: marketing_spend_p3m
+        description: "Marketing spend, trailing 3 months."
+      - name: marketing_spend_p6m
+        description: "Marketing spend, trailing 6 months."
+      - name: marketing_spend_p12m
+        description: "Marketing spend, trailing 12 months."
+      - name: leads_p3m
+        description: "Leads generated, trailing 3 months."
+      - name: leads_p6m
+        description: "Leads generated, trailing 6 months."
+      - name: leads_p12m
+        description: "Leads generated, trailing 12 months."
+      - name: new_customers_p3m
+        description: "New customers acquired, trailing 3 months."
+      - name: new_customers_p6m
+        description: "New customers acquired, trailing 6 months."
+      - name: new_customers_p12m
+        description: "New customers acquired, trailing 12 months."

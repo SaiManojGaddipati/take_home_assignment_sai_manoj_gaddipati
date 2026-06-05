@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: dim_medspa_benchmarks
+    description: >
+      Reference dimension — parsed performance thresholds per metric and tier.
+      Grain: one row per (metric_name, medspa_tier), keyed by an md5 surrogate.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - metric_name
+              - medspa_tier
+    columns:
+      - name: medspa_benchmark_id
+        description: "Surrogate key over (metric_name, medspa_tier)."
+        data_tests:
+          - unique
+          - not_null
+      - name: metric_category
+        description: "Benchmark category the metric belongs to."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Patient Acquisition', 'Patient Retention & LTV', 'Operational Ranges']
+      - name: metric_name
+        description: "Name of the benchmarked metric."
+        data_tests:
+          - not_null
+      - name: medspa_tier
+        description: "Tier the threshold applies to ('All' when tier-agnostic)."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['All', 'Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: is_percent
+        description: "True when the source threshold was expressed as a percentage."
+      - name: high_threshold
+        description: "Parsed high-performance threshold (percents scaled to decimals)."
+        data_tests:
+          - not_null
+      - name: avg_threshold
+        description: "Parsed average-performance threshold."
+        data_tests:
+          - not_null
+      - name: low_threshold
+        description: "Parsed low-performance threshold."
+        data_tests:
+          - not_null
+      - name: higher_is_better
+        description: >
+          Direction flag. TRUE for metrics where a higher value is better;
+          FALSE for CAC and CPL, where the lower numeric value is the high
+          performer (their source thresholds descend).
+        data_tests:
+          - not_null

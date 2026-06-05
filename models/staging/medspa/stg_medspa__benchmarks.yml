@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: stg_medspa__benchmarks
+    description: >
+      Prepared performance benchmarks — one row per (metric_name, medspa_tier).
+      Fixes the source column typo (medspsa_tier -> medspa_tier), parses the raw
+      string thresholds into numerics (percents scaled to decimals), and adds a
+      direction flag for downstream banding.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - metric_name
+              - medspa_tier
+    columns:
+      - name: metric_name
+        description: "Name of the benchmarked metric."
+        data_tests:
+          - not_null
+      - name: metric_category
+        description: "Benchmark category the metric belongs to."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Patient Acquisition', 'Patient Retention & LTV', 'Operational Ranges']
+      - name: medspa_tier
+        description: >
+          Tier the threshold applies to (source typo fixed). 'All' when the
+          threshold is tier-agnostic; otherwise one of the medspa tiers.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['All', 'Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: is_percent
+        description: "True when the source threshold was expressed as a percentage."
+        data_tests:
+          - not_null
+      - name: high_threshold
+        description: "Parsed high-performance threshold (percents scaled to decimals)."
+        data_tests:
+          - not_null
+      - name: avg_threshold
+        description: "Parsed average-performance threshold."
+        data_tests:
+          - not_null
+      - name: low_threshold
+        description: "Parsed low-performance threshold."
+        data_tests:
+          - not_null
+      - name: higher_is_better
+        description: >
+          Direction flag — TRUE when a higher value is better; FALSE for CAC and
+          CPL, whose thresholds descend (the lower numeric value is the high performer).
+        data_tests:
+          - not_null

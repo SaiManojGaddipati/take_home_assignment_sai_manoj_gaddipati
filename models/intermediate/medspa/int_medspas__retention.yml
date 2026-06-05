@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: int_medspas__retention
+    description: >
+      Retention / loyalty behavior — one row per medspa (left-joined onto the
+      full medspa list, so nulls flag medspas with no qualifying activity).
+      Return rates use the acquisition-anchored cohorts in
+      int_clients__lifecycle, restricted to mature cohorts. Ephemeral.
+    columns:
+      - name: medspa_id
+        description: "Primary key (FK -> stg_medspa__medspas)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: rebook_at_checkout_rate
+        description: "Share of completed appointments rebooked at checkout."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: avg_visits_per_year
+        description: "Average completed visits per client per observation year."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: return_rate_12m
+        description: "Share of mature (365d) acquisition cohorts that returned within 365 days."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: retention_rate_180d
+        description: "Share of mature (180d) acquisition cohorts that returned within 180 days."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1

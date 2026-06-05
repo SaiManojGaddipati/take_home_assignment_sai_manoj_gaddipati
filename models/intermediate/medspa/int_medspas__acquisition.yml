@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: int_medspas__acquisition
+    description: >
+      Acquisition efficiency — one row per medspa, sourced from the medspa table
+      (the appointment table is a behavioral sample that does not reconcile to
+      net revenue). Ephemeral.
+    columns:
+      - name: medspa_id
+        description: "Primary key (FK -> stg_medspa__medspas)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: medspa_tier
+        description: "Medspa tier."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Momentum', 'Silver', 'Gold', 'Enterprise']
+      - name: cac
+        description: "Blended customer acquisition cost = marketing_spend_p12m / new_customers_p12m. Lower is better."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: cpl
+        description: "Cost per lead = marketing_spend_p12m / leads_p12m. Lower is better."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: marketing_spend_pct_revenue
+        description: "Marketing spend as a share of trailing-12m net revenue."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: lead_to_customer_conversion
+        description: "New customers / leads (trailing 12m). Can exceed 1 — not all new customers originate from leads."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

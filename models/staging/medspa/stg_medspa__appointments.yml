@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: stg_medspa__appointments
+    description: >
+      Prepared appointments — one row per appointment. Dates are renamed with an
+      `_at` suffix, the rebooked flag is normalized to a boolean, and a derived
+      `is_completed` flag is added. Revenue is carried raw here (every status
+      carries full revenue in the source); it is restricted to completed
+      appointments downstream.
+    columns:
+      - name: appointment_id
+        description: "Primary key — unique per appointment."
+        data_tests:
+          - unique
+          - not_null
+      - name: medspa_id
+        description: "FK to stg_medspa__medspas.medspa_id."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_medspa__medspas')
+                field: medspa_id
+      - name: client_id
+        description: "Identifier for the client on this appointment (degenerate key — no client source table is provided)."
+        data_tests:
+          - not_null
+      - name: booking_flow
+        description: "Channel / flow through which the appointment was booked."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['chat bot', 'client', 'front desk', 'front desk service', 'provider']
+      - name: appointment_status
+        description: "Lifecycle status of the appointment."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Scheduled', 'Confirmed', 'Completed', 'Cancelled', 'No Show']
+      - name: service_type
+        description: "Service category / categories for the appointment (may be a comma-separated list of multiple types)."
+      - name: service_name
+        description: "Specific service(s) delivered (may list multiple, comma-separated)."
+      - name: appointment_booked_at
+        description: "Date the appointment was booked."
+        data_tests:
+          - not_null
+      - name: appointment_at
+        description: "Date the appointment took place / is scheduled to take place."
+        data_tests:
+          - not_null
+      - name: next_appointment_at
+        description: "Date of the client's next scheduled appointment, if any (nullable for a client's last appointment)."
+      - name: is_rebooked_at_checkout
+        description: "True when the client rebooked at checkout (source 0/1 cast to boolean)."
+        data_tests:
+          - not_null
+      - name: client_status
+        description: >
+          'new' on the client's acquisition appointment (client_appointment_number = 1);
+          blank on every later appointment.
+      - name: client_appointment_number
+        description: "Sequence number of this appointment within the client's history (1 = acquisition)."
+        data_tests:
+          - not_null
+      - name: client_marketing_channel
+        description: >
+          Acquisition channel — populated only on the acquisition appointment
+          (one of Meta, Google, SEO, email, event, partnership); blank afterward.
+      - name: gross_revenue
+        description: "Gross revenue for the appointment (before discounts / adjustments). Additive."
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: "Net revenue for the appointment. Additive."
+        data_tests:
+          - not_null
+      - name: is_completed
+        description: "True when appointment_status = 'Completed'. Drives revenue / AOV / retention logic downstream."
+        data_tests:
+          - not_null
